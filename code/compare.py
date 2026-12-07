@@ -3,6 +3,7 @@ import sys
 
 import numpy as np
 
+from eda import load_shot
 from features import FEATURE_NAMES
 from label import STAGES
 from preprocess import PROCESSED_DIR
@@ -13,11 +14,6 @@ def load_features(shot_id):
 
 # match pro frames to user frames via UCS
 def ucs_align(user, pro):
-    mean = pro.mean(axis=0)
-    std = pro.std(axis=0)
-    user = (user - mean) / std
-    pro = (pro - mean) / std
-
     # state (i, j) = user frame i matched with pro frame j
     goal = (len(user) - 1, len(pro) - 1)
     frontier = [(0, (0, 0))]
@@ -66,17 +62,28 @@ def grade(user, pro, path):
 def main():
     user_id, pro_id = sys.argv[1], sys.argv[2]
     user = load_features(user_id)
-    pro = load_features(pro_id)
+    pro, pro_stages = load_shot(pro_id)
+    user_stages = predict_stages(user_id, user)
 
-    stages = predict_stages(user_id, user)
-    path = ucs_align(user, pro)
+    # scale features using the pro's numbers so no feature dominates
+    mean = pro.mean(axis=0)
+    std = pro.std(axis=0)
+    user_scaled = (user - mean) / std
+    pro_scaled = (pro - mean) / std
 
+    # line up each stage separately: user's predicted stage vs the pro's labeled stage
     print(f"{user_id} vs {pro_id}")
+    all_pairs = []
     for stage in STAGES:
-        stage_path = [(i, j) for i, j in path if stages[i] == stage]
-        if stage_path:
-            print(f"  {stage}: {grade(user, pro, stage_path):.0f}")
-    print(f"  overall: {grade(user, pro, path):.0f}")
+        user_idx = np.where(user_stages == stage)[0]
+        pro_idx = np.where(pro_stages == stage)[0]
+        if len(user_idx) == 0 or len(pro_idx) == 0:
+            continue
+        path = ucs_align(user_scaled[user_idx], pro_scaled[pro_idx])
+        pairs = [(user_idx[i], pro_idx[j]) for i, j in path]
+        all_pairs += pairs
+        print(f"  {stage}: {grade(user, pro, pairs):.0f}")
+    print(f"  overall: {grade(user, pro, all_pairs):.0f}")
 
 
 if __name__ == "__main__":
