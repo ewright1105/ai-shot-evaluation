@@ -59,7 +59,7 @@ def extract_pose(video_path, start_s, end_s):
 def main():
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     for shot in csv.DictReader(open(MANIFEST)):
-        video = RAW_DIR / f"{shot['video_id']}.mp4"
+        video = RAW_DIR / shot["video"]
         image_lm, world_lm, fps = extract_pose(video, float(shot["start_s"]), float(shot["end_s"]))
         out = OUT_DIR / f"{shot['shot_id']}_pose.npz"
         np.savez(out, image_lm=image_lm, world_lm=world_lm, fps=fps)

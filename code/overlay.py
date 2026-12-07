@@ -46,7 +46,7 @@ def main():
     for shot in csv.DictReader(open(MANIFEST)):
         pose = np.load(PROCESSED_DIR / f"{shot['shot_id']}_pose.npz")
         out = PROCESSED_DIR / f"{shot['shot_id']}_check.mp4"
-        write_overlay(RAW_DIR / f"{shot['video_id']}.mp4", float(shot["start_s"]), pose["image_lm"], out)
+        write_overlay(RAW_DIR / shot["video"], float(shot["start_s"]), pose["image_lm"], out)
         print(f"{shot['shot_id']:<15} -> {out.relative_to(ROOT)}")
 
 
