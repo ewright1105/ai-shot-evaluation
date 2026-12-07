@@ -10,8 +10,8 @@ player's shot to a professional's. A pretrained pose estimator turns each video
 frame into body measurements. Machine learning models trained on those
 measurements find the stages of the shot (load, step, release, follow-through).
 Uniform-cost search then lines up the player's shot with the pro's, and the
-matching key frames are compared to grade the shot and point out the biggest
-differences in form.
+matched frames are compared stage by stage to grade the shot and show where
+it differs most from the pro's.
 
 ## Setup
 
@@ -25,14 +25,11 @@ curl -L -o data/models/pose_landmarker_heavy.task \
   https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_heavy/float16/latest/pose_landmarker_heavy.task
 ```
 
-You will also need to make a `/data/raw` directory, and in it add the two reference videos. You can download from youtube here:
+You will also need to make a `data/raw` directory and add the three videos to it, named exactly like this:
 
-- [youtube.com/watch?v=Z1PEbo-Y8P4](https://www.youtube.com/watch?v=Z1PEbo-Y8P4)
-- [youtube.com/watch?v=Isx_91Uu4p4](http://youtube.com/watch?v=Isx_91Uu4p4)
-
-NOTE: the files must be named after their youtube ids. So for example, the first video must be named `Z1PEbo-Y8P4.mp4` 
-
-
+- `baum.mp4`: Peter Baum, [youtube.com/watch?v=Z1PEbo-Y8P4](https://www.youtube.com/watch?v=Z1PEbo-Y8P4)
+- `harrison.mp4`: Kyle Harrison, [youtube.com/watch?v=Isx_91Uu4p4](https://www.youtube.com/watch?v=Isx_91Uu4p4)
+- `okeef.mov`: Mac O'Keefe
 
 The shots used from each video are listed in `data/manifest.csv`.
 
@@ -46,4 +43,5 @@ The shots used from each video are listed in `data/manifest.csv`.
 .venv/bin/python code/label.py <shot_id>   # mark where each shot stage starts
 .venv/bin/python code/eda.py          # stage counts + feature plots -> resources/eda
 .venv/bin/python code/train.py        # train + test stage models -> resources/results
+.venv/bin/python code/compare.py okeef_back harrison_back   # UCS + per-stage grade vs the pro
 ```
